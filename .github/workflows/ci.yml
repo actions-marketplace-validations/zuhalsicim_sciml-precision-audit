@@ -17,6 +17,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  workflow-hygiene:
+    name: Workflow Security & Spelling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Verify Apache-2.0 SPDX headers
+        run: uv run python scripts/check_spdx.py
+
+      - name: Check spelling with typos
+        run: uvx typos
+
+      - name: Audit GitHub Actions workflows with zizmor
+        run: uvx zizmor .github/workflows
+
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
@@ -28,6 +49,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -43,8 +66,9 @@ jobs:
       - name: Install package in editable mode
         run: pip install --no-deps -e .
 
-      - name: Lint unused code and duplicated blocks
+      - name: Verify SPDX headers and lint code
         run: |
+          python scripts/check_spdx.py
           pip install ruff==0.17.6 vulture==2.16 pylint==3.3.7
           ruff check .
           vulture
@@ -52,6 +76,11 @@ jobs:
 
       - name: Run pytest
         run: pytest -v
+
+      - name: Run runnable examples
+        run: |
+          python examples/01_quickstart.py
+          python examples/02_custom_array_audit.py
 
       - name: Run CLI demo
         run: sciml-audit --demo
@@ -66,6 +95,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Create passing and failing audit fixtures
         shell: bash
@@ -100,7 +131,7 @@ jobs:
 
       - id: pass_case
         name: Run action on passing fixture
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           audit-json: ${{ runner.temp }}/pass.json
           max-drift: "0.01"
@@ -125,7 +156,7 @@ jobs:
 
       - id: fail_warn_case
         name: Run action on failing fixture in warn-only mode
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           audit-json: ${{ runner.temp }}/fail.json
           fail-on-violation: "false"
@@ -148,7 +179,7 @@ jobs:
 
       - id: fail_strict_case
         name: Run action on failing fixture with fail-on-violation enabled
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository]
         continue-on-error: true
         with:
           audit-json: ${{ runner.temp }}/fail.json

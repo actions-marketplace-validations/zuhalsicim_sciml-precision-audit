@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared package constants and lazy export helper with no third-party dependencies."""
 
 from __future__ import annotations

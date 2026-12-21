@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Submodule-group quantization attribution for PyTorch models."""
 
 from __future__ import annotations

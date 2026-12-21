@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Pure-PyTorch int8 linear quantization and selective fp32 guarding."""
 
 from __future__ import annotations

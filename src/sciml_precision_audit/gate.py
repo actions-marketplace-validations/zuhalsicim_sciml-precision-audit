@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Threshold evaluation and JSON audit gate using only the Python standard library."""
 
 from __future__ import annotations
@@ -319,7 +322,7 @@ def format_github_step_summary(result: GateAuditResult) -> str:
             if result.thresholds.max_drift is None
             else sweep.max_abs_drift <= result.thresholds.max_drift
         )
-        drift_thr = (
+        drift_limit_str = (
             "none"
             if result.thresholds.max_drift is None
             else f"`<= {result.thresholds.max_drift:.6g}`"
@@ -334,7 +337,7 @@ def format_github_step_summary(result: GateAuditResult) -> str:
         )
         lines.append(
             f"| Sweep | Max abs drift | `{sweep.max_abs_drift:.6f}` | "
-            f"{drift_thr} | {'pass' if drift_ok else 'fail'} |"
+            f"{drift_limit_str} | {'pass' if drift_ok else 'fail'} |"
         )
         lines.append(
             f"| Sweep | Mean abs drift | `{sweep.mean_abs_drift:.6f}` | - | info |"

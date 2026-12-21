@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Command-line interface for sciml-precision-audit."""
 
 from __future__ import annotations

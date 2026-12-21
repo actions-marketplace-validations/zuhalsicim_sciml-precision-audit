@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Numerical invariant audits for scientific machine learning surrogates.
 
 All routines use only the Python standard library so invariant checks run
