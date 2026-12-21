@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Built-in PyTorch multi-scale aerodynamic surrogate demo."""
 
 from __future__ import annotations

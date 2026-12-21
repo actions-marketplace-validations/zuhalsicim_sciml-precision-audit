@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Numerical invariant auditing and selective fp32 guarding for SciML surrogates."""
 
 from __future__ import annotations
