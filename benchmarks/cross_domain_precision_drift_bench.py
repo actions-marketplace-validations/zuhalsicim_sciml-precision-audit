@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-domain SciML & AI precision drift + real AMD Radeon RX 6950 XT OpenCL benchmark.
 
 Measures numerical drift across FP64, FP32, TF32, BF16, and FP16 in four
@@ -61,7 +64,9 @@ def quantize(arr: np.ndarray, precision: str) -> np.ndarray:
     raise ValueError(f"Unknown precision: {precision}")
 
 
-def _triclinic_cell_matrix(a: float, b: float, c: float, alpha_deg: float, beta_deg: float, gamma_deg: float) -> np.ndarray:
+def _triclinic_cell_matrix(
+    a: float, b: float, c: float, alpha_deg: float, beta_deg: float, gamma_deg: float
+) -> np.ndarray:
     alpha, beta, gamma = np.deg2rad([alpha_deg, beta_deg, gamma_deg])
     ca, cb, cg = math.cos(alpha), math.cos(beta), math.cos(gamma)
     sg = math.sin(gamma)
@@ -110,7 +115,9 @@ def run_domain1_triclinic_pbc(n_pairs: int = 4096) -> dict[str, Any]:
         wrong_image_count = int(np.sum((~finite_mask) | (disp_err > 2.0)))
         results[prec] = {
             "max_displacement_error_angstrom": float(np.max(disp_err[finite_mask])) if np.any(finite_mask) else None,
-            "p99_displacement_error_angstrom": float(np.percentile(disp_err[finite_mask], 99)) if np.any(finite_mask) else None,
+            "p99_displacement_error_angstrom": float(np.percentile(disp_err[finite_mask], 99))
+            if np.any(finite_mask)
+            else None,
             "neighbor_list_flips": flips,
             "neighbor_flip_rate": round(flips / n_pairs, 6),
             "wrong_periodic_image_count": wrong_image_count,
@@ -207,7 +214,7 @@ def _init_lbm_taylor_green(nx: int, ny: int) -> np.ndarray:
     u0 = 0.04
     ux = -u0 * np.cos(kx * xx) * np.sin(ky * yy)
     uy = u0 * np.sin(kx * xx) * np.cos(ky * yy)
-    rho = 1.0 - 0.75 * (u0 ** 2) * (np.cos(2.0 * kx * xx) + np.cos(2.0 * ky * yy))
+    rho = 1.0 - 0.75 * (u0**2) * (np.cos(2.0 * kx * xx) + np.cos(2.0 * ky * yy))
     u2 = ux * ux + uy * uy
 
     f = np.empty((9, ny, nx), dtype=np.float64)
@@ -265,7 +272,7 @@ def run_domain2_d2q9_lbm(nx: int = 512, ny: int = 512, steps: int = 200) -> dict
             device_name = cl_dev.name.strip()
             global_mem_gb = round(cl_dev.global_mem_size / 1e9, 2)
             backend = "pyopencl_gpu"
-    except Exception:
+    except (ImportError, RuntimeError, OSError):
         cl_dev = None
 
     def _run_opencl(dtype: Any, use_fp64: bool) -> tuple[np.ndarray, float]:
@@ -343,9 +350,7 @@ def run_domain2_d2q9_lbm(nx: int = 512, ny: int = 512, steps: int = 200) -> dict
             "speedup_vs_fp64": round(mlups32 / mlups64, 2),
             "relative_mass_drift": float(abs(np.sum(f32) - initial_mass) / initial_mass),
             "net_momentum_x_abs": float(abs(np.sum(rho32 * ux32))),
-            "max_velocity_l_inf_error_vs_fp64": float(
-                max(np.max(np.abs(ux32 - ux64)), np.max(np.abs(uy32 - uy64)))
-            ),
+            "max_velocity_l_inf_error_vs_fp64": float(max(np.max(np.abs(ux32 - ux64)), np.max(np.abs(uy32 - uy64)))),
             "max_density_error_vs_fp64": float(np.max(np.abs(rho32 - rho64))),
         },
     }
@@ -389,8 +394,10 @@ def run_domain3_quantum_and_llr(n_qubits: int = 12, depth: int = 48) -> dict[str
                 c, s = math.cos(th / 2.0), math.sin(th / 2.0)
                 ry = np.array([[c, -s], [s, c]], dtype=np.complex128)
                 rz = np.array(
-                    [[math.cos(-ph / 2.0) + 1j * math.sin(-ph / 2.0), 0.0],
-                     [0.0, math.cos(ph / 2.0) + 1j * math.sin(ph / 2.0)]],
+                    [
+                        [math.cos(-ph / 2.0) + 1j * math.sin(-ph / 2.0), 0.0],
+                        [0.0, math.cos(ph / 2.0) + 1j * math.sin(ph / 2.0)],
+                    ],
                     dtype=np.complex128,
                 )
                 psi = _apply_1q_gate(psi, rz @ ry, q, n_qubits, prec)
@@ -559,18 +566,34 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- **Generated (UTC):** `{meta['timestamp_utc']}`",
         f"- **Platform:** `{meta['platform']}` (`Python {meta['python']}`, `NumPy {meta['numpy']}`)",
-        f"- **GPU Accelerator (Domain 2 LBM):** `{d2['device']}` (`{d2['backend']}`, `{d2['device_global_mem_gb']} GB` VRAM)",
+        (
+            f"- **GPU Accelerator (Domain 2 LBM):** `{d2['device']}` "
+            f"(`{d2['backend']}`, `{d2['device_global_mem_gb']} GB` VRAM)"
+        ),
         "",
         "## 1. Triclinic Crystal PBC Cell-Shift & Neighbor-List Flip Audit",
         "",
-        "| Precision | Max Disp Error (Å) | p99 Disp Error (Å) | Neighbor Flips (`< 5.0 Å`) | Wrong Periodic Image | Non-Finite |",
+        (
+            "| Precision | Max Disp Error (Å) | p99 Disp Error (Å) "
+            "| Neighbor Flips (`< 5.0 Å`) | Wrong Periodic Image | Non-Finite |"
+        ),
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
     for p, row in d1["precisions"].items():
-        mx = f"{row['max_displacement_error_angstrom']:.3e}" if row["max_displacement_error_angstrom"] is not None else "NaN"
-        p99 = f"{row['p99_displacement_error_angstrom']:.3e}" if row["p99_displacement_error_angstrom"] is not None else "NaN"
+        mx = (
+            f"{row['max_displacement_error_angstrom']:.3e}"
+            if row["max_displacement_error_angstrom"] is not None
+            else "NaN"
+        )
+        p99 = (
+            f"{row['p99_displacement_error_angstrom']:.3e}"
+            if row["p99_displacement_error_angstrom"] is not None
+            else "NaN"
+        )
         lines.append(
-            f"| `{p}` | `{mx}` | `{p99}` | `{row['neighbor_list_flips']}` (`{row['neighbor_flip_rate']*100:.2f}%`) | `{row['wrong_periodic_image_count']}` | `{row['non_finite_count']}` |"
+            f"| `{p}` | `{mx}` | `{p99}` | `{row['neighbor_list_flips']}` "
+            f"(`{row['neighbor_flip_rate'] * 100:.2f}%`) "
+            f"| `{row['wrong_periodic_image_count']}` | `{row['non_finite_count']}` |"
         )
 
     lines += [
@@ -579,16 +602,32 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- **Grid:** `{d2['grid'][0]} x {d2['grid'][1]}` (`{d2['steps']}` steps, `omega={d2['omega']}`)",
         "",
-        "| Precision | Elapsed (s) | Throughput (MLUPS) | Speedup vs FP64 | Relative Mass Drift | Max Velocity L-inf Error |",
+        (
+            "| Precision | Elapsed (s) | Throughput (MLUPS) | Speedup vs FP64 "
+            "| Relative Mass Drift | Max Velocity L-inf Error |"
+        ),
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
-        f"| `fp64` | `{d2['fp64']['elapsed_sec']:.4f}` | `{d2['fp64']['mlups']:.2f}` | `1.00x` | `{d2['fp64']['relative_mass_drift']:.3e}` | `0.000e+00` |",
-        f"| `fp32` | `{d2['fp32']['elapsed_sec']:.4f}` | `{d2['fp32']['mlups']:.2f}` | `{d2['fp32']['speedup_vs_fp64']:.2f}x` | `{d2['fp32']['relative_mass_drift']:.3e}` | `{d2['fp32']['max_velocity_l_inf_error_vs_fp64']:.3e}` |",
+        (
+            f"| `fp64` | `{d2['fp64']['elapsed_sec']:.4f}` | `{d2['fp64']['mlups']:.2f}` "
+            f"| `1.00x` | `{d2['fp64']['relative_mass_drift']:.3e}` | `0.000e+00` |"
+        ),
+        (
+            f"| `fp32` | `{d2['fp32']['elapsed_sec']:.4f}` | `{d2['fp32']['mlups']:.2f}` "
+            f"| `{d2['fp32']['speedup_vs_fp64']:.2f}x` | `{d2['fp32']['relative_mass_drift']:.3e}` "
+            f"| `{d2['fp32']['max_velocity_l_inf_error_vs_fp64']:.3e}` |"
+        ),
         "",
         "## 3. Quantum 12-Qubit Statevector Fidelity & Surface-Code Syndrome LLR Audit",
         "",
-        f"Circuit: `{d3['n_qubits']}` qubits, depth `{d3['circuit_depth']}` parameterized RY/RZ + alternating CZ layers.",
+        (
+            f"Circuit: `{d3['n_qubits']}` qubits, depth `{d3['circuit_depth']}` "
+            "parameterized RY/RZ + alternating CZ layers."
+        ),
         "",
-        "| Precision | Norm-Squared Drift | State Infidelity | `<Z0 Z1>` Abs Error | First LLR Underflow `p` | Max Finite LLR Rel Error |",
+        (
+            "| Precision | Norm-Squared Drift | State Infidelity | `<Z0 Z1>` Abs Error "
+            "| First LLR Underflow `p` | Max Finite LLR Rel Error |"
+        ),
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
     for p in ["fp64", "fp32", "tf32", "bf16", "fp16"]:
@@ -598,21 +637,30 @@ def render_markdown(report: dict[str, Any]) -> str:
         infid = f"{sv['state_infidelity']:.3e}" if sv else "N/A"
         zz = f"{sv['zz_observable_error']:.3e}" if sv else "N/A"
         lines.append(
-            f"| `{p}` | `{nd}` | `{infid}` | `{zz}` | `{llr['first_underflow_to_inf_p']}` | `{llr['max_finite_rel_error']:.6f}` |"
+            f"| `{p}` | `{nd}` | `{infid}` | `{zz}` "
+            f"| `{llr['first_underflow_to_inf_p']}` | `{llr['max_finite_rel_error']:.6f}` |"
         )
 
     lines += [
         "",
         "## 4. LayerNorm & Rolling Log-Sum-Exp Top-16 Kendall-tau Collapse Under Low MSE",
         "",
-        f"Workload: `batch={d4['batch']}`, `dim={d4['dim']}`, `top_k={d4['top_k']}` with tight candidate spacing + outlier channel.",
+        (
+            f"Workload: `batch={d4['batch']}`, `dim={d4['dim']}`, `top_k={d4['top_k']}` "
+            "with tight candidate spacing + outlier channel."
+        ),
         "",
-        "| Precision | LayerNorm MSE | Max Abs Err | Top-1 Exact | Top-16 Set Recall | Mean Kendall-tau | Naive LSE Overflow Rate |",
+        (
+            "| Precision | LayerNorm MSE | Max Abs Err | Top-1 Exact "
+            "| Top-16 Set Recall | Mean Kendall-tau | Naive LSE Overflow Rate |"
+        ),
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for p, row in d4["precisions"].items():
         lines.append(
-            f"| `{p}` | `{row['layernorm_mse']:.3e}` | `{row['layernorm_max_abs_err']:.3e}` | `{row['top1_exact_match_rate']:.4f}` | `{row['top16_set_recall']:.4f}` | `{row['top16_mean_kendall_tau']:.4f}` | `{row['naive_lse_overflow_rate']:.4f}` |"
+            f"| `{p}` | `{row['layernorm_mse']:.3e}` | `{row['layernorm_max_abs_err']:.3e}` "
+            f"| `{row['top1_exact_match_rate']:.4f}` | `{row['top16_set_recall']:.4f}` "
+            f"| `{row['top16_mean_kendall_tau']:.4f}` | `{row['naive_lse_overflow_rate']:.4f}` |"
         )
 
     lines += [

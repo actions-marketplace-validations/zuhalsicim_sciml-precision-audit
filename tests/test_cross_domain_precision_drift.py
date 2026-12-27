@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Tests for the cross-domain SciML & AI precision drift + OpenCL LBM benchmark."""
 
 from __future__ import annotations
