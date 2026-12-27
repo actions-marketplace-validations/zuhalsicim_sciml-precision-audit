@@ -50,6 +50,7 @@ Homepage = "https://zuhalsicimkaradavut.com"
 Repository = "https://github.com/zuhalsicim/sciml-precision-audit"
 Issues = "https://github.com/zuhalsicim/sciml-precision-audit/issues"
 ORCID = "https://orcid.org/0009-0008-0228-3282"
+Changelog = "https://github.com/zuhalsicim/sciml-precision-audit/releases"
 
 [project.scripts]
 sciml-audit = "sciml_precision_audit.cli:main"
