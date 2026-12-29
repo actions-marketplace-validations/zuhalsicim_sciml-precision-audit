@@ -107,6 +107,8 @@ sciml-audit --preset esm2-8m
 
 For single-card Blackwell (`NVIDIA RTX PRO 6000`, `sm_120`) measurements scaling from `ESM-2 650M` and `3B` up to `15B` (`48` layers, `56` UniProt missense mutations) alongside all-atom 3D `ESMFold` (`facebook/esmfold_v1`) Kabsch `C-alpha` RMSD and overconfident `pLDDT` drift under `W8A8 INT8` versus `FP8 E4M3`, see [docs/blackwell-esm2-15b-and-esmfold3d.md](docs/blackwell-esm2-15b-and-esmfold3d.md) and [docs/artifacts/blackwell_esm2_15b_and_esmfold3d.json](docs/artifacts/blackwell_esm2_15b_and_esmfold3d.json).
 
+For the companion 3-vendor cross-silicon baselines extending this methodology to **AMD Instinct MI300X (`gfx942`, ROCm 7.14)** and **Tenstorrent Blackhole P150B (`Arch.BLACKHOLE`, `BFP8_B`/`BFP4_B`)**, see [`docs/artifacts/tenstorrent_blackhole_p150b_2026_12_29.json`](docs/artifacts/tenstorrent_blackhole_p150b_2026_12_29.json), the live interactive explorer at [invaria.zuhal.dev](https://invaria.zuhal.dev), and [`invaria`](https://github.com/zuhalsicim/invaria/blob/main/benchmarks/BLACKHOLE_P150B_PRECISION_STUDY.md).
+
 ## GitHub Action
 
 Run the invariant gate directly in GitHub Actions without installing PyTorch by passing a JSON file with your `fp32` and quantized predictions:
