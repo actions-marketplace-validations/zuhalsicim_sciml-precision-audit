@@ -12,6 +12,7 @@
   <a href="https://pypi.org/project/sciml-precision-audit/"><img src="https://img.shields.io/pypi/dm/sciml-precision-audit" alt="PyPI Downloads"></a>
   <a href="https://github.com/zuhalsicim/sciml-precision-audit/releases/latest"><img src="https://img.shields.io/github/v/release/zuhalsicim/sciml-precision-audit" alt="Latest Release"></a>
   <a href="https://github.com/zuhalsicim/sciml-precision-audit/actions/workflows/ci.yml"><img src="https://github.com/zuhalsicim/sciml-precision-audit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.bestpractices.dev/projects/19018"><img src="https://www.bestpractices.dev/projects/19018/badge" alt="OpenSSF Best Practices"></a>
   <a href="https://doi.org/10.5281/zenodo.24952426"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24952426.svg" alt="DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.24952062"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24952062.svg" alt="Preprint DOI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-1B6B73.svg" alt="License: Apache-2.0"></a>
