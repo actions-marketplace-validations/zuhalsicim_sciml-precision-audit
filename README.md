@@ -12,11 +12,14 @@
   <a href="https://pypi.org/project/sciml-precision-audit/"><img src="https://img.shields.io/pypi/dm/sciml-precision-audit" alt="PyPI Downloads"></a>
   <a href="https://github.com/zuhalsicim/sciml-precision-audit/releases/latest"><img src="https://img.shields.io/github/v/release/zuhalsicim/sciml-precision-audit" alt="Latest Release"></a>
   <a href="https://github.com/zuhalsicim/sciml-precision-audit/actions/workflows/ci.yml"><img src="https://github.com/zuhalsicim/sciml-precision-audit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.bestpractices.dev/projects/19018"><img src="https://www.bestpractices.dev/projects/19018/badge" alt="OpenSSF Best Practices"></a>
   <a href="https://doi.org/10.5281/zenodo.24952426"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24952426.svg" alt="DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.24952062"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24952062.svg" alt="Preprint DOI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-1B6B73.svg" alt="License: Apache-2.0"></a>
   <a href="https://pypi.org/project/sciml-precision-audit/"><img src="https://img.shields.io/pypi/pyversions/sciml-precision-audit" alt="Python Versions"></a>
   <a href="https://zuhalsicimkaradavut.com"><img src="https://img.shields.io/badge/Author-zuhalsicimkaradavut.com-2C3E50.svg" alt="Author"></a>
+  <a href="https://codecov.io/gh/zuhalsicim/sciml-precision-audit"><img src="https://codecov.io/gh/zuhalsicim/sciml-precision-audit/graph/badge.svg" alt="Codecov"></a>
+  <a href="https://codespaces.new/zuhalsicim/sciml-precision-audit"><img src="https://img.shields.io/badge/Open_in-GitHub_Codespaces-black?logo=github" alt="Open in GitHub Codespaces"></a>
 </p>
 
 Pointwise metrics such as global MAE can look small while a quantized physics or protein surrogate collapses fine coordinate sweeps into flat staircase plateaus or inverts candidate design rankings. `sciml-precision-audit` measures those physical and ordinal failures directly, isolates which PyTorch submodule group causes the drift, and keeps only that sensitive prefix in `fp32` while quantizing the rest of the network.
@@ -106,6 +109,8 @@ sciml-audit --preset esm2-8m
 ```
 
 For single-card Blackwell (`NVIDIA RTX PRO 6000`, `sm_120`) measurements scaling from `ESM-2 650M` and `3B` up to `15B` (`48` layers, `56` UniProt missense mutations) alongside all-atom 3D `ESMFold` (`facebook/esmfold_v1`) Kabsch `C-alpha` RMSD and overconfident `pLDDT` drift under `W8A8 INT8` versus `FP8 E4M3`, see [docs/blackwell-esm2-15b-and-esmfold3d.md](docs/blackwell-esm2-15b-and-esmfold3d.md) and [docs/artifacts/blackwell_esm2_15b_and_esmfold3d.json](docs/artifacts/blackwell_esm2_15b_and_esmfold3d.json).
+
+For the companion 3-vendor cross-silicon baselines extending this methodology to **AMD Instinct MI300X (`gfx942`, ROCm 7.14)** and **Tenstorrent Blackhole P150B (`Arch.BLACKHOLE`, `BFP8_B`/`BFP4_B`)**, see [`docs/artifacts/tenstorrent_blackhole_p150b_2026_12_29.json`](docs/artifacts/tenstorrent_blackhole_p150b_2026_12_29.json), the live interactive explorer at [invaria.zuhal.dev](https://invaria.zuhal.dev), and [`invaria`](https://github.com/zuhalsicim/invaria/blob/main/benchmarks/BLACKHOLE_P150B_PRECISION_STUDY.md).
 
 ## GitHub Action
 
